@@ -1,0 +1,178 @@
+<UserControl x:Class="EcomAssistant.Views.OrderPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BgBrush}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- 标题 -->
+            <RowDefinition Height="Auto"/>  <!-- 说明文字 -->
+            <RowDefinition Height="Auto"/>  <!-- RPA 控制面板 -->
+            <RowDefinition Height="*"/>     <!-- 日志区域 -->
+        </Grid.RowDefinitions>
+
+        <!-- ═══ 标题 ═══ -->
+        <TextBlock Grid.Row="0" Text="采购订单管理" 
+                   FontSize="24" FontWeight="700" 
+                   Foreground="{DynamicResource TextPrimaryBrush}"
+                   Margin="0,0,0,8"/>
+
+        <!-- ═══ 说明文字 ═══ -->
+        <TextBlock Grid.Row="1" 
+                   Text="通过 RPA 实时操作快递助手网页完成改绿旗和物流追踪，无需本地缓存订单数据。"
+                   FontSize="13" 
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Margin="0,0,0,24"
+                   TextWrapping="Wrap"/>
+
+        <!-- ═══ RPA 控制面板 ═══ -->
+        <Border Grid.Row="2" 
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" 
+                BorderThickness="1"
+                CornerRadius="12" 
+                Padding="20" 
+                Margin="0,0,0,16">
+            <StackPanel>
+                <!-- 标题 -->
+                <TextBlock Text="RPA 控制面板" 
+                           FontSize="16" FontWeight="600"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           Margin="0,0,0,16"/>
+
+                <!-- 控制按钮行 -->
+                <WrapPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Button Content="🚀 初始化RPA" 
+                            Width="130" Height="38" 
+                            FontSize="13" FontWeight="500"
+                            Command="{Binding StartRpaCommand}"
+                            Margin="0,0,10,8"
+                            ToolTip="打开浏览器，登录快递助手和采购平台"/>
+                    
+                    <Button Content="🛑 关闭RPA" 
+                            Width="130" Height="38" 
+                            FontSize="13" FontWeight="500"
+                            Command="{Binding StopRpaCommand}"
+                            Margin="0,0,10,8"
+                            Background="{DynamicResource DangerBrush}"
+                            BorderBrush="{DynamicResource DangerBrush}"
+                            ToolTip="关闭浏览器，停止所有RPA操作"/>
+
+                    <Button Content="📋 查看日志" 
+                            Width="100" Height="38" 
+                            FontSize="13"
+                            Click="BtnOpenLogViewer_Click"
+                            Margin="0,0,10,8"
+                            Background="#2196F3"
+                            Foreground="White"
+                            BorderBrush="#2196F3"/>
+                    
+                    <Border Width="1" Height="28" VerticalAlignment="Center"
+                            Background="{DynamicResource DividerBrush}" 
+                            Margin="8,0,16,0"/>
+
+                    <Button Content="🚩 改绿旗扫描" 
+                            Width="130" Height="38" 
+                            FontSize="13" FontWeight="500"
+                            Command="{Binding GreenFlagCommand}"
+                            Margin="0,0,10,8"
+                            Background="#4CAF50"
+                            Foreground="White" 
+                            BorderThickness="0"
+                            ToolTip="扫描快递助手中白旗订单，自动改为绿旗"/>
+                    
+                    <Button Content="📦 物流追踪" 
+                            Width="130" Height="38" 
+                            FontSize="13" FontWeight="500"
+                            Command="{Binding LogisticsCommand}"
+                            Margin="0,0,10,8"
+                            Background="#9C27B0"
+                            Foreground="White" 
+                            BorderThickness="0"
+                            ToolTip="从拼多多/淘宝查询物流，改紫旗并写回快递单号"/>
+                </WrapPanel>
+
+                <!-- 状态显示 -->
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="10" Height="10" CornerRadius="5" 
+                                Margin="0,0,8,0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRpaRunning}" Value="True">
+                                            <Setter Property="Background" Value="#FF9800"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsRpaRunning}" Value="False">
+                                            <Setter Property="Background" Value="{DynamicResource TextMutedBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                        <TextBlock Text="{Binding RpaStatus}" 
+                                   FontSize="13" FontWeight="500"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 操作日志 -->
+                <Border Background="{DynamicResource SurfaceAltBrush}"
+                        CornerRadius="6" 
+                        Padding="10,8" 
+                        Margin="0,10,0,0"
+                        Visibility="{Binding RpaLog, Converter={StaticResource NullToVis}}">
+                    <TextBlock Text="{Binding RpaLog}" 
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ═══ 操作说明 ═══ -->
+        <Border Grid.Row="3"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" 
+                BorderThickness="1"
+                CornerRadius="12" 
+                Padding="20">
+            <StackPanel>
+                <TextBlock Text="使用说明" 
+                           FontSize="16" FontWeight="600"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           Margin="0,0,0,12"/>
+                
+                <StackPanel Margin="0,0,0,8">
+                    <TextBlock Text="① 点击「初始化RPA」— 打开浏览器，登录快递助手和采购平台" 
+                               FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,0,8"/>
+                    <TextBlock Text="② 点击「改绿旗扫描」— 扫描快递助手中白旗订单，自动识别采购单号并改为绿旗" 
+                               FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,0,8"/>
+                    <TextBlock Text="③ 点击「物流追踪」— 从拼多多/淘宝查询绿旗订单物流，已发货的改为紫旗并写回快递单号" 
+                               FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,0,8"/>
+                </StackPanel>
+
+                <Border BorderBrush="{DynamicResource WarningBrush}" 
+                        BorderThickness="1" 
+                        CornerRadius="6" 
+                        Padding="12,8" 
+                        Margin="0,8,0,0">
+                    <TextBlock Text="⚠️ 首次使用需要在弹出的浏览器中手动登录快递助手和采购平台（拼多多/淘宝），此后浏览器会记住登录状态。"
+                               FontSize="12"
+                               Foreground="{DynamicResource WarningBrush}"
+                               TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,225 @@
+<UserControl x:Class="EcomAssistant.Views.ProductPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BgBrush}">
+    <Grid Margin="20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ═══ 导入区域 ═══ -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="{StaticResource RadiusLg}"
+                Padding="16" Margin="0,0,0,12"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="180"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="批量导入链接" FontSize="14" FontWeight="600"
+                               Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                    <TextBox x:Name="ImportBox"
+                             Text="{Binding ImportText, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap"
+                             Height="70" VerticalScrollBarVisibility="Auto"
+                             FontSize="13" VerticalContentAlignment="Top"/>
+                    <TextBlock Text="每行一条链接，支持淘宝/天猫/1688/拼多多/抖音"
+                               FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="16,0,0,0">
+                    <TextBlock Text="选择类目" FontSize="12" FontWeight="500"
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding ImportCategories}"
+                              SelectedItem="{Binding SelectedImportCategory}"
+                              DisplayMemberPath="Name" Height="32" FontSize="13"/>
+                    <Button Content="导入链接" Height="36" Command="{Binding ImportCommand}" Margin="0,8,0,0"/>
+                    <TextBlock Text="{Binding ImportResult}" FontSize="12"
+                               Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═══ 筛选栏 ═══ -->
+        <Border Grid.Row="1" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="状态" FontSize="13" FontWeight="500"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding StatusOptions}"
+                          SelectedItem="{Binding StatusFilter}" Width="110" Height="30" FontSize="13"/>
+
+                <TextBlock Grid.Column="2" Text="日期" FontSize="13" FontWeight="500"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                <TextBox Grid.Column="3" Text="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}"
+                         Width="110" Height="30" FontSize="13" ToolTip="开始日期(yyyy-MM-dd)"/>
+                <TextBlock Grid.Column="4" Text="—" VerticalAlignment="Center" Margin="6,0"
+                           FontSize="13" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBox Grid.Column="5" Text="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}"
+                         Width="110" Height="30" FontSize="13" ToolTip="结束日期(yyyy-MM-dd)"/>
+
+                <StackPanel Grid.Column="7" Orientation="Horizontal">
+                    <Button Content="搜索" Style="{StaticResource SmallButton}" Width="60"
+                            Command="{Binding SearchCommand}" Margin="8,0,4,0"/>
+                    <Button Content="刷新" Style="{StaticResource SecondaryButton}" Width="60"
+                            Command="{Binding RefreshCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═══ 批量操作 ═══ -->
+        <Border Grid.Row="2" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="导出Excel" Style="{StaticResource SecondaryButton}" Width="90"
+                        Height="30" FontSize="13" Padding="10,4" Command="{Binding ExportCommand}" Margin="0,0,6,0"/>
+                <Separator Style="{x:Null}" Width="1" Background="{DynamicResource DividerBrush}" Margin="4,4"/>
+                <Button Content="批量上架" Width="78" Height="30" FontSize="13" Padding="10,4"
+                        Command="{Binding BatchListCommand}" Margin="6,0,6,0"/>
+                <Button Content="批量下架" Style="{StaticResource SecondaryButton}" Width="78"
+                        Height="30" FontSize="13" Padding="10,4"
+                        Command="{Binding BatchDelistCommand}" Margin="0,0,6,0"/>
+                <Button Content="批量废弃" Style="{StaticResource DangerButton}" Width="78"
+                        Height="30" FontSize="13" Padding="10,4"
+                        Command="{Binding BatchDiscardCommand}" Margin="0,0,6,0"/>
+                <Button Content="恢复" Style="{StaticResource SecondaryButton}" Width="60"
+                        Height="30" FontSize="13" Padding="10,4"
+                        Command="{Binding BatchResetCommand}" Margin="0,0,6,0"/>
+                <Separator Style="{x:Null}" Width="1" Background="{DynamicResource DividerBrush}" Margin="4,4"/>
+                <Button Content="批量删除" Style="{StaticResource DangerButton}" Width="78"
+                        Height="30" FontSize="13" Padding="10,4"
+                        Command="{Binding BatchDeleteCommand}" Margin="6,0,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ═══ 数据表格 ═══ -->
+        <DataGrid Grid.Row="3" x:Name="LinkGrid" ItemsSource="{Binding Links}"
+                  AutoGenerateColumns="False" CanUserAddRows="False"
+                  SelectionUnit="FullRow" SelectionMode="Extended"
+                  IsReadOnly="True" MinRowHeight="32">
+            <DataGrid.Columns>
+                <!-- 复选框 -->
+                <DataGridTemplateColumn Width="36" CanUserResize="False">
+                    <DataGridTemplateColumn.Header>
+                        <CheckBox IsChecked="{Binding DataContext.IsAllSelected,
+                                  RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                  HorizontalAlignment="Center"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                      HorizontalAlignment="Center"
+                                      Checked="CheckBox_Changed" Unchecked="CheckBox_Changed"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn Header="序号" Width="Auto" Binding="{Binding Id}"/>
+                <DataGridTextColumn Header="原始链接" Width="*" Binding="{Binding UrlRaw}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextWrapping" Value="Wrap"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="平台" Width="Auto" Binding="{Binding Platform}"/>
+                <DataGridTextColumn Header="商品ID" Width="Auto" Binding="{Binding ProductId}"/>
+                <DataGridTextColumn Header="类目" Width="Auto" Binding="{Binding CategoryName}"/>
+
+                <!-- 状态标签 -->
+                <DataGridTemplateColumn Header="状态" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="3" Padding="6,2" HorizontalAlignment="Center" MinWidth="50">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="0">
+                                                <Setter Property="Background" Value="{DynamicResource StatusPendingBg}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="1">
+                                                <Setter Property="Background" Value="{DynamicResource StatusListedBg}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="2">
+                                                <Setter Property="Background" Value="{DynamicResource StatusDelistedBg}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="3">
+                                                <Setter Property="Background" Value="{DynamicResource StatusDiscardedBg}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding StatusDisplay}" FontSize="11" FontWeight="600"
+                                           HorizontalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="0">
+                                                    <Setter Property="Foreground" Value="{DynamicResource StatusPendingFg}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="1">
+                                                    <Setter Property="Foreground" Value="{DynamicResource StatusListedFg}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="2">
+                                                    <Setter Property="Foreground" Value="{DynamicResource StatusDelistedFg}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="3">
+                                                    <Setter Property="Foreground" Value="{DynamicResource StatusDiscardedFg}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn Header="录入人" Width="Auto" Binding="{Binding Operator}"/>
+                <DataGridTextColumn Header="录入日期" Width="Auto" Binding="{Binding CreatedAt}"/>
+                <DataGridTextColumn Header="上架日期" Width="Auto" Binding="{Binding ListedAt}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- ═══ 分页 ═══ -->
+        <Border Grid.Row="4" Padding="0,10,0,0">
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button Content="上一页" Style="{StaticResource SecondaryButton}"
+                            Width="76" Height="28" FontSize="13" Padding="8,4"
+                            Command="{Binding PrevPageCommand}"/>
+                    <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center"
+                               Margin="14,0" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <Button Content="下一页" Style="{StaticResource SecondaryButton}"
+                            Width="76" Height="28" FontSize="13" Padding="8,4"
+                            Command="{Binding NextPageCommand}"/>
+
+                    <Border Width="1" Background="{DynamicResource DividerBrush}" Margin="14,3" VerticalAlignment="Stretch"/>
+
+                    <TextBlock Text="每页" VerticalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,6,0"/>
+                    <ComboBox ItemsSource="{Binding PageSizeOptions}"
+                              SelectedItem="{Binding PageSize}"
+                              Width="65" Height="28" FontSize="13"/>
+                    <TextBlock Text="条" VerticalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="4,0,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
